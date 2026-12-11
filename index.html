@@ -1,0 +1,14 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>LIKER</title><link rel="stylesheet" href="style.css"><script src="https://telegram.org/js/telegram-web-app.js"></script></head><body>
+<img class="logo" src="logo.jpg" alt="LIKER"><p>Тестовая версия: товары и цены условные, заказы никуда не отправляются.</p>
+<section id="home"><div class="pic" style="height:150px;margin-top:12px">Баннер с вашим маскотом</div><input id="hq" placeholder="Поиск по магазину" aria-label="Поиск по магазину"><div class="three" id="tiles"></div><h2>Популярные фандомы</h2><div class="three" id="fans"></div><h2>Популярные товары</h2><div class="grid" id="pop"></div></section>
+<section id="catalog" hidden><h1>Каталог</h1><input id="q" placeholder="Поиск товаров" aria-label="Поиск товаров"><div class="row" id="cats"></div><div class="grid" id="list"></div></section>
+<section id="fav" hidden><h1>Избранное</h1><div class="grid" id="favs"></div></section>
+<section id="basket" hidden>
+<h2>Корзина</h2><div id="cart"></div>
+<form id="f"><select id="way" aria-label="Получение"><option value="p">Самовывоз: м. Бульвар Рокоссовского, бесплатно</option><option value="СДЭК">СДЭК, за счёт покупателя</option><option value="ЯМ">ЯМ, за счёт покупателя</option></select>
+<input id="nm" placeholder="Имя" aria-label="Имя" required><input id="ph" type="tel" placeholder="Телефон" aria-label="Телефон" required><input id="ad" placeholder="Адрес пункта выдачи" aria-label="Адрес пункта выдачи" hidden>
+<button>Оформить тестовый заказ</button><p id="msg" role="status"></p></form></section>
+<section id="prof" hidden><h1>Профиль</h1><p>Профиль и «Мои заказы» появятся после подключения бота и сервера.</p></section>
+<section id="prod" hidden></section>
+<nav><button type="button" data-t="home" class=on>Главная</button><button type="button" data-t="catalog">Каталог</button><button type="button" data-t="fav">Избранное<span id="favn" hidden></span></button><button type="button" data-t="basket">Корзина<span id="badge" hidden></span></button><button type="button" data-t="prof">Профиль</button></nav>
+<script src="script.js"></script></body></html>
