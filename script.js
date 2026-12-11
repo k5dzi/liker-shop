@@ -1,5 +1,5 @@
 // Адрес веб-приложения Google Apps Script (вставьте после публикации). Пусто = тестовые товары.
-const API='https://script.googleusercontent.com/macros/echo?user_content_key=AUkAhnRW1aPwhJUUOCBuBIR93lH15dlThA4NBdKO_4wv5DHSWx82sn1p2S6rab1beTknMydmwoGIikZsIR3enOYE-rjT0P0LqNgZoijMsvD7i5XWQdfxR4TwK41NgPlwJHgYtkXC8RRX-T7VkRC4Iig_BKl9y08Ca80ak6ZGL5l2T3Fx4GNrgAsJgfHyQ2CvHzJn7GdHDQHUAtBfXEvjQTmHwhmndE7MiMs3KhgnFGjG8BSLU_8V3rl4-30hcKhMqLQKazhYGx90XPODhlQX8e41qt_ypSwZ7w&lib=MwKvvzJTg0GABeQTzNadNpO4p2C8erJv4';
+const API='https://script.google.com/macros/s/AKfycby8QKhT6yQT1CCoB5M8J3nGCUrNb51NC88IQkWj3RK3D8-wCB9D5CYgt6WGEsZjggBBHA/exec';
 let P=[[1,'Брелок акриловый','Брелки',350,5],[2,'Значок круглый','Значки',150,10],[3,'Набор стикеров','Стикеры',250,8],[4,'Мини-постер','Постеры',300,3],[5,'Набор карточек','Карточки',200,6],[6,'Мягкая игрушка','Игрушки',900,2]];
 P.forEach((p,i)=>p.push(['Аниме','Игры','Фэнтези'][i%3]));
 const $=i=>document.getElementById(i),c={};let cat='Все';const F=new Set();
@@ -33,8 +33,8 @@ if(!API){$('msg').textContent='Тест: сервер не подключён.';
 const u=window.Telegram?.WebApp?.initDataUnsafe?.user||{};
 const body={name:$('nm').value,phone:$('ph').value,way:$('way').value,addr:$('ad').value,items,tg:u.id||'',user:u.username||''};
 $('msg').textContent='Отправляем...';
-try{const r=await(await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)})).json();
+try{const t=await(await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)})).text();let r;try{r=JSON.parse(t)}catch(_){throw new Error('ответ сервера: '+t.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,150))}
 $('msg').textContent=r.ok?'Заказ №'+r.id+' принят! Мы свяжемся с вами.':(r.error||'Ошибка заказа');
-if(r.ok){for(const k in c)delete c[k];await load()}}catch(x){$('msg').textContent='Нет связи с сервером. Попробуйте ещё раз.'}};
+if(r.ok){for(const k in c)delete c[k];await load()}}catch(x){$('msg').textContent='Нет связи с сервером: '+x.message}};
 async function load(){if(API){try{const r=await(await fetch(API)).json();if(!Array.isArray(r))throw new Error(r.error);P=r.map(x=>[x.id,x.name,x.cat,x.price,x.stock,x.fandom||'',x.photo||'',x.size||'',x.desc||''])}catch(e){$('msg').textContent='Не удалось загрузить товары: '+e.message}}home();draw()}
 if(!API)home();window.Telegram?.WebApp?.ready();window.Telegram?.WebApp?.expand();load();
