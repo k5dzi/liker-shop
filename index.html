@@ -1,14 +1,23 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>LIKER</title><link rel="stylesheet" href="style.css"><script src="https://telegram.org/js/telegram-web-app.js"></script></head><body>
-<img class="logo" src="logo.jpg" alt="LIKER"><p>Тестовая версия: товары и цены условные, заказы никуда не отправляются.</p>
-<section id="home"><div class="pic" style="height:150px;margin-top:12px">Баннер с вашим маскотом</div><input id="hq" placeholder="Поиск по магазину" aria-label="Поиск по магазину"><div class="three" id="tiles"></div><h2>Популярные фандомы</h2><div class="three" id="fans"></div><h2>Популярные товары</h2><div class="grid" id="pop"></div></section>
-<section id="catalog" hidden><h1>Каталог</h1><input id="q" placeholder="Поиск товаров" aria-label="Поиск товаров"><div class="row" id="cats"></div><div class="grid" id="list"></div></section>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta name="theme-color" content="#12151c"><title>LIKER</title><link rel="stylesheet" href="style.css"><script src="https://telegram.org/js/telegram-web-app.js"></script></head><body>
+<img class="logo" src="logo.jpg" alt="LIKER">
+<section id="home"><div id="banner" class="pic" style="height:150px;margin-top:12px;position:relative;overflow:hidden">Баннер<img src="images/banner.webp" alt="" hidden onload="this.hidden=false" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></div>
+<div class="sr"><input id="hq" placeholder="Поиск по магазину" aria-label="Поиск по магазину"><button type="button" class="off sq" data-t="catalog" data-fl="1" aria-label="Фильтры"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div>
+<div class="three" id="tiles"></div><h2>Популярные фандомы</h2><div class="three" id="fans"></div><h2>Популярные товары</h2><div class="grid" id="pop"></div></section>
+<section id="catalog" hidden><h1>Каталог</h1><div class="sr"><input id="q" placeholder="Поиск товаров" aria-label="Поиск товаров"><button type="button" class="off sq" data-fl="1" aria-label="Фильтры"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div>
+<div id="flt" hidden><label class="chk"><input type="checkbox" id="onlyin"> Только в наличии</label><select id="sort" aria-label="Сортировка"><option value="">Без сортировки</option><option value="a">Цена: по возрастанию</option><option value="d">Цена: по убыванию</option><option value="n">По названию</option></select></div>
+<div class="row" id="cats"></div><div class="grid" id="list"></div></section>
 <section id="fav" hidden><h1>Избранное</h1><div class="grid" id="favs"></div></section>
-<section id="basket" hidden>
-<h2>Корзина</h2><div id="cart"></div>
-<form id="f"><select id="way" aria-label="Получение"><option value="p">Самовывоз: м. Бульвар Рокоссовского, бесплатно</option><option value="СДЭК">СДЭК, за счёт покупателя</option><option value="ЯМ">ЯМ, за счёт покупателя</option></select>
+<section id="basket" hidden><h1>Корзина</h1><div id="cart"></div>
+<form id="f"><h2>Получение</h2><select id="way" aria-label="Получение"><option value="p">Самовывоз: м. Бульвар Рокоссовского, бесплатно</option><option value="СДЭК">СДЭК, за счёт покупателя</option><option value="ЯМ">ЯМ, за счёт покупателя</option></select>
 <input id="nm" placeholder="Имя" aria-label="Имя" required><input id="ph" type="tel" placeholder="Телефон" aria-label="Телефон" required><input id="ad" placeholder="Адрес пункта выдачи" aria-label="Адрес пункта выдачи" hidden>
-<button>Оформить тестовый заказ</button><p id="msg" role="status"></p></form></section>
-<section id="prof" hidden><h1>Профиль</h1><p>Профиль и «Мои заказы» появятся после подключения бота и сервера.</p></section>
+<button class="big">Оформить заказ</button><p id="msg" role="status"></p></form></section>
+<section id="prof" hidden></section>
 <section id="prod" hidden></section>
-<nav><button type="button" data-t="home" class=on>Главная</button><button type="button" data-t="catalog">Каталог</button><button type="button" data-t="fav">Избранное<span id="favn" hidden></span></button><button type="button" data-t="basket">Корзина<span id="badge" hidden></span></button><button type="button" data-t="prof">Профиль</button></nav>
+<nav>
+<button type="button" data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg>Главная</button>
+<button type="button" data-t="catalog"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>Каталог</button>
+<button type="button" data-t="fav"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>Избранное<span id="favn" hidden></span></button>
+<button type="button" data-t="basket"><svg viewBox="0 0 24 24"><path d="M3 4h3l2.5 11h10L21 7H7"/><circle cx="10" cy="19" r="1.5"/><circle cx="18" cy="19" r="1.5"/></svg>Корзина<span id="badge" hidden></span></button>
+<button type="button" data-t="prof"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Профиль</button>
+</nav>
 <script src="script.js"></script></body></html>
