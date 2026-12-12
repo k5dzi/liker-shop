@@ -1,7 +1,10 @@
 // Адрес веб-приложения Google Apps Script (вставьте после публикации). Пусто = тестовые товары.
-const API='';
+const API='https://script.google.com/macros/s/AKfycby8QKhT6yQT1CCoB5M8J3nGCUrNb51NC88IQkWj3RK3D8-wCB9D5CYgt6WGEsZjggBBHA/exec';
 // Логин поддержки в Telegram без @ (например 'liker_support'). Пусто = кнопка покажет, что контакт не указан.
-const SUPPORT='';
+const SUPPORT=[
+{name:'Администратор: магазин и техническая часть',login:'p5vuk'},
+{name:'Товары и наличие',login:'kirysha_kirr'}
+];
 let P=[[1,'Брелок акриловый','Брелки',350,5],[2,'Значок круглый','Значки',150,10],[3,'Набор стикеров','Стикеры',250,8],[4,'Мини-постер','Постеры',300,3],[5,'Набор карточек','Карточки',200,6],[6,'Мягкая игрушка','Игрушки',900,2]];
 P.forEach((p,i)=>{p[5]=['Аниме','Игры','Фэнтези'][i%3];p[6]='';p[7]='';p[8]=''});
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch(_){return[]}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
