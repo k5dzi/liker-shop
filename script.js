@@ -15,8 +15,11 @@ const I={cart:'<path d="M3 4h3l2.5 11h10L21 7H7"/><circle cx="10" cy="19" r="1.5
 const IC={'Брелки':'<circle cx="8" cy="7" r="4"/><path d="M11 10l8 8m-4-4l-2 2"/>','Значки':'<circle cx="12" cy="12" r="9"/><path d="M12 7l1.5 3.5H17l-3 2 1 4-3-2.5L9 16.5l1-4-3-2h3.5z"/>','Стикеры':'<path d="M4 4h16v10l-6 6H4zM20 14h-6v6"/>','Открытки':'<rect x="3" y="5" width="11" height="15" rx="2"/><path d="M10 3h10v15h-3"/>','x':'<rect x="4" y="6" width="16" height="13" rx="2"/><path d="M4 11h16"/>'};IC['Стикерпаки']=IC['Стикеры'];
 const ph=(p,h)=>p[6]?`<img class="ph" style="height:${h}px" loading="lazy" decoding="async" src="${esc(p[6])}" alt="${esc(p[1])}">`:`<div class="pic" style="height:${h}px">Фото</div>`;
 const key=p=>p[1]+'|'+p[2]+'|'+p[7];
+let CS=ls.get('liker_c');
+const snap=()=>Object.entries(c).map(([id,q])=>{const p=P.find(x=>x[0]==id);return p?[key(p),q]:null}).filter(Boolean);
+function setP(np){const keep=CS.length?CS:snap();P=np;for(const k in c)delete c[k];for(const [k,q] of keep){const p=P.find(x=>key(x)==k);if(p&&p[4]>0)c[p[0]]=Math.min(q,p[4])}CS=[]}
 const note=t=>{try{tg.showAlert(t)}catch(_){alert(t)}};
-const ask=()=>new Promise(r=>{try{tg.requestWriteAccess(r)}catch(_){r()}});
+const ask=()=>Promise.race([new Promise(r=>{try{tg.requestWriteAccess(r)}catch(_){r()}}),new Promise(r=>setTimeout(r,8000))]);
 async function sub(p){if(!API){note('Тест: сервер не подключён.');return}
 const u=tg?.initDataUnsafe?.user;if(!u){note('Откройте магазин из Telegram, чтобы получать уведомления.');return}
 await ask();
@@ -35,7 +38,7 @@ $('tiles').innerHTML=cs.map(n=>`<button type="button" class="tile" data-c="${esc
 $('fans').innerHTML=fs.map(n=>`<button type="button" class="tile fan" data-c="${esc(n)}" data-t="catalog"><img class="timg" loading="lazy" src="images/fan/${u(n)}.webp" alt="" hidden onload="this.hidden=false" onerror="this.remove()">${esc(n)}</button>`).join('')}
 function prof(){const u=tg?.initDataUnsafe?.user,nm=u?[u.first_name,u.last_name].filter(Boolean).join(' '):'Гость';
 $('prof').innerHTML=`<h1>Профиль</h1><div class="me">${u?.photo_url?`<img class="av" src="${esc(u.photo_url)}" alt="">`:`<div class="av">${esc((nm||'?')[0])}</div>`}<div><b style="color:#f4f7f5;font-size:18px">${esc(nm)}</b><br><small>${u?.username?'@'+esc(u.username):'Telegram'}</small></div></div>
-<div class="menu"><button type="button" class="off" disabled>Мои заказы · скоро</button><button type="button" class="off" data-t="fav">${sv(I.heart)}Избранное</button><button type="button" class="off" data-k="about">О магазине</button><p id="about" hidden>LIKER: мерч по любимым фандомам. Самовывоз: Москва, м. Бульвар Рокоссовского, бесплатно. Доставка: СДЭК или ЯМ, оплачивает покупатель.</p><button type="button" class="off" data-k="sup">Поддержка</button><p id="pmsg"></p></div>`}
+<div class="menu"><button type="button" class="off" disabled>Мои заказы · скоро</button><button type="button" class="off" data-t="fav">${sv(I.heart)}Избранное</button><button type="button" class="off" data-k="about">О магазине</button><p id="about" hidden>LIKER: мерч по любимым фандомам. Самовывоз: Москва, м. Бульвар Рокоссовского, бесплатно. Доставка: СДЭК или ЯМ, оплачивает покупатель.</p></div><h2>Поддержка</h2><div class="menu">${SUPPORT.some(x=>x.login)?SUPPORT.map((x,i)=>x.login?`<button type="button" class="off" data-s="${i}">${esc(x.name)}</button>`:'').join(''):'<p>Контакты поддержки скоро появятся.</p>'}</div>`}
 function renderProd(){const p=P.find(x=>x[0]==curId);if(!p){tab('catalog');return}
 $('prod').innerHTML=`<button type="button" class="off" data-t="${from}">← Назад</button><div style="margin-top:10px">${p[6]?`<img class="ph" style="height:300px" decoding="async" src="${esc(p[6])}" alt="${esc(p[1])}">`:'<div class="pic" style="height:300px">Фото</div>'}</div><h1>${esc(p[1])}</h1><b style="font-size:26px">${p[3]} ₽</b><p>${st(p)}</p>${buy(p)}<div style="height:8px"></div>${fav(p)}<h2>Описание</h2><p>${esc(p[8]||'Описание скоро появится.')}</p><p><small>Категория: ${esc(p[2])}${p[7]?'<br>Размер: '+esc(p[7]):''}</small></p>${p[5]?`<button type="button" class="off" style="width:100%" data-c="${esc(p[5])}" data-t="catalog">Фандом: ${esc(p[5])} →</button>`:''}${similar(p)}`}
 function openProd(id){const v=[...document.querySelectorAll('section')].find(x=>!x.hidden)?.id;if(v&&v!='prod')from=v;curId=id;renderProd();tab('prod')}
@@ -43,6 +46,7 @@ function tab(t){for(const x of document.querySelectorAll('section'))x.hidden=x.i
 function draw(){
 const n=Object.values(c).reduce((a,b)=>a+b,0);$('badge').textContent=n;$('badge').hidden=!n;$('favn').textContent=F.size;$('favn').hidden=!F.size;
 if(!ready){const k='<div class="card sk"><div class="pic"></div><i></i><i></i></div>'.repeat(4);$('list').innerHTML=k;$('pop').innerHTML=k;return}
+ls.set('liker_c',snap());
 $('cats').innerHTML=[...new Set(['Все',...P.map(p=>p[2]),cat])].map(x=>`<button type="button" class="${x==cat?'':'off'}" data-c="${esc(x)}">${esc(x)}</button>`).join('');
 const s=$('q').value.toLowerCase(),only=$('onlyin').checked,so=$('sort').value;
 const L=P.filter(p=>(cat=='Все'||p[2]==cat||p[5]==cat)&&(p[1]+' '+p[5]).toLowerCase().includes(s)&&(!only||p[4]>0));
@@ -58,7 +62,7 @@ if(!$('prod').hidden)renderProd()}
 document.addEventListener('click',e=>{const o=e.target.closest('[data-o]');if(o&&!e.target.closest('button')){openProd(o.dataset.o);return}
 const d=e.target.closest('button')?.dataset||{};
 if(d.k=='about'){$('about').hidden=!$('about').hidden;return}
-if(d.k=='sup'){if(SUPPORT){const l='https://t.me/'+SUPPORT;tg?.openTelegramLink?tg.openTelegramLink(l):open(l)}else $('pmsg').textContent='Контакт поддержки пока не указан.';return}
+if(d.s!==undefined){const l='https://t.me/'+String(SUPPORT[d.s].login).trim().replace(/^(https?:\/\/)?(t\.me\/)?@?/,'');tg?.openTelegramLink?tg.openTelegramLink(l):open(l);return}
 if(d.t){tab(d.t);if(d.c){cat=d.c;$('q').value=''}if(d.fl)$('flt').hidden=false}
 else if(d.fl)$('flt').hidden=!$('flt').hidden;
 else if(d.n){sub(P.find(p=>p[0]==d.n));return}
@@ -84,9 +88,9 @@ $('msg').textContent=r.ok?'Заказ №'+r.id+' принят! Мы свяже�
 if(r.ok){for(const k in c)delete c[k];await load()}}catch(x){$('msg').textContent='Нет связи с сервером: '+x.message}};
 const map=r=>r.map(x=>[x.id,x.name,x.cat,x.price,x.stock,x.fandom||'',(x.photo&&!/^(https?:)?\/\//.test(x.photo)&&!String(x.photo).startsWith('images/')?'images/'+x.photo:x.photo||''),x.size||'',x.desc||'']);
 async function load(){
-if(!API){ready=true;home();draw();prof();return}
-if(!ready)try{const k=localStorage.getItem('liker_p');if(k){P=JSON.parse(k);ready=true;home();draw()}}catch(_){}
-try{const r=await(await fetch(API)).json();if(!Array.isArray(r))throw new Error(r.error);P=map(r);ready=true;try{localStorage.setItem('liker_p',JSON.stringify(P))}catch(_){}}
+if(!API){setP(P);ready=true;home();draw();prof();return}
+if(!ready)try{const k=localStorage.getItem('liker_p');if(k){setP(JSON.parse(k));ready=true;home();draw()}}catch(_){}
+try{const r=await(await fetch(API)).json();if(!Array.isArray(r))throw new Error(r.error);setP(map(r));ready=true;try{localStorage.setItem('liker_p',JSON.stringify(P))}catch(_){}}
 catch(e){if(!ready){$('list').innerHTML=$('pop').innerHTML='Не удалось загрузить товары: '+esc(e.message);return}}
 home();draw();prof()}
 try{tg?.ready();tg?.expand();tg?.setBackgroundColor?.('#12151c');tg?.setHeaderColor?.('#12151c')}catch(_){}
