@@ -1,6 +1,6 @@
 // Адрес веб-приложения Google Apps Script (вставьте после публикации). Пусто = тестовые товары.
 const API='https://script.google.com/macros/s/AKfycby8QKhT6yQT1CCoB5M8J3nGCUrNb51NC88IQkWj3RK3D8-wCB9D5CYgt6WGEsZjggBBHA/exec';
-const CV=3; // версия кэша: увеличьте, если меняется состав данных товара
+const CV=4; // версия кэша: увеличьте, если меняется состав данных товара
 // Контакты поддержки в профиле. login: Telegram-логин без @. Пустой login = кнопка не показывается.
 // Чтобы добавить человека, скопируйте строку {name:'...',login:'...'} и поставьте запятую после предыдущей.
 let SUPPORT=[
@@ -27,6 +27,11 @@ const u=tg?.initDataUnsafe?.user;if(!u||!tg.initData){note('Откройте м�
 await ask();
 try{const r=JSON.parse(await(await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({act:'sub',id:p[0],name:p[1],initData:tg.initData})})).text());
 if(r.ok){S.add(key(p));ls.set('liker_s',[...S]);draw();note('Готово: напишем в Telegram, когда товар появится.')}else note(r.error||'Не удалось подписаться')}catch(_){note('Нет связи с сервером')}}
+let FESTS=[];
+function fillFest(way){const sel=$('fest'),on=way=='На фестивале';sel.hidden=!on;
+if(on){const cur=sel.value;sel.innerHTML=FESTS.length?FESTS.map(f=>`<option value="${esc(f.key)}">${esc(f.name)} · ${esc(f.date)}${f.time?' '+esc(f.time):''}</option>`).join(''):'<option value="">Фестивалей пока нет</option>';if(FESTS.some(f=>f.key==cur))sel.value=cur}
+const f=FESTS.find(x=>x.key==sel.value);
+$('hint').firstChild.textContent=on?(f?HINT[way]+' '+f.addr+(f.table?', стол '+f.table+'.':'. Номер стола сообщим дополнительно.'):'Ближайших фестивалей пока нет. Выберите другой способ.'):(HINT[way]||'')}
 const free=w=>w=='Самовывоз'||w=='На фестивале';
 const HINT={'Самовывоз':'Бесплатно: Москва, м. Бульвар Рокоссовского. Адрес сообщим в боте.','На фестивале':'Бронь: товар резервируется за вами, оплата и получение на ближайшем фестивале. Номер брони придёт в бот.','Яндекс Маркет':'Укажите пункт выдачи. Доставка по тарифу, платит покупатель.','СДЭК':'Укажите пункт выдачи. Доставка по тарифу, платит покупатель.'};
 const ins=(a,b)=>(b[4]>0)-(a[4]>0);
@@ -59,7 +64,7 @@ L.sort(ins);
 $('list').innerHTML=L.map(card).join('')||'Ничего не найдено';
 $('pop').innerHTML=[...P].sort(ins).slice(0,4).map(card).join('');
 $('favs').innerHTML=P.filter(p=>F.has(key(p))).sort(ins).map(card).join('')||'Пока пусто. Отметьте товар сердечком.';
-let sum=0,cnt=0;const way=$('way').value;$("hint").firstChild.textContent=HINT[way]||"";
+let sum=0,cnt=0;const way=$('way').value;fillFest(way);
 const R=P.filter(p=>c[p[0]]>0).map(p=>{sum+=p[3]*c[p[0]];cnt+=c[p[0]];return `<div class="ci"><div class="th" data-o="${p[0]}">${ph(p,72)}</div><div class="in"><span>${esc(p[1])}</span><small>${meta(p)}</small><b>${p[3]} ₽</b>${buy(p)}</div><button type="button" class="x" data-x="${p[0]}" aria-label="Удалить">✕</button></div>`});
 $('cart').innerHTML=R.length?R.join('')+`<div class="sum"><div><span>Товары (${cnt})</span><span>${sum} ₽</span></div><div><span>Доставка</span><span>${free(way)?'0 ₽':'по тарифу, платит покупатель'}</span></div><div class="tot"><span>Итого</span><span>${sum} ₽</span></div></div>`:'<p>Корзина пуста. Добавьте товар из каталога.</p>';
 if(!$('prod').hidden)renderProd()}
@@ -81,6 +86,7 @@ $('msg').textContent='';draw()});
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
 $('q').oninput=draw;$('onlyin').onchange=$('sort').onchange=draw;
 $('hq').onkeydown=e=>{if(e.key=='Enter'){$('q').value=$('hq').value;cat='Все';fan='';tab('catalog');draw()}};
+$('fest').onchange=draw;
 $('way').onchange=()=>{const x=!free($('way').value);$('ad').hidden=!x;$('ad').required=x;draw()};
 const normPhone=v=>{let d=String(v).replace(/\D/g,'');if(d.length==11&&(d[0]=='7'||d[0]=='8'))d=d.slice(1);return d.length==10?'+7'+d:''};
 $('ph').oninput=e=>{let d=e.target.value.replace(/\D/g,'');if(d[0]=='7'||d[0]=='8')d=d.slice(1);d=d.slice(0,10);let s='+7';if(d.length)s+=' ('+d.slice(0,3);if(d.length>=3)s+=')';if(d.length>3)s+=' '+d.slice(3,6);if(d.length>6)s+='-'+d.slice(6,8);if(d.length>8)s+='-'+d.slice(8,10);e.target.value=d.length?s:''};
@@ -88,12 +94,13 @@ let sending=false,oid='';
 $('f').onsubmit=async e=>{e.preventDefault();if(sending)return;const M=t=>$('msg').textContent=t;
 const items=P.filter(p=>c[p[0]]>0).map(p=>({id:p[0],qty:c[p[0]],name:p[1]}));
 if(!items.length){M('Сначала добавьте товар в корзину.');return}
+if($('way').value=='На фестивале'&&!$('fest').value){M('Ближайших фестивалей пока нет. Выберите другой способ получения.');return}
 const phone=normPhone($('ph').value);if(!phone){M('Введите российский номер: +7 (XXX) XXX-XX-XX');return}
 if(!API){M('Тест: сервер не подключён.');return}
 if(!tg?.initData){M('Откройте магазин из Telegram, чтобы оформить заказ.');return}
 sending=true;$('go').disabled=true;oid=oid||Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 try{await ask();M('Отправляем...');
-const body={name:$('nm').value.trim(),phone,way:$('way').value,addr:$('ad').value.trim(),items,oid,initData:tg.initData};
+const body={name:$('nm').value.trim(),phone,way:$('way').value,fest:$('fest').value,addr:$('ad').value.trim(),items,oid,initData:tg.initData};
 const t=await(await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)})).text();let r;try{r=JSON.parse(t)}catch(_){throw new Error('ответ сервера: '+t.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,150))}
 oid='';
 if(r.ok){M((r.booking?'Бронь №':'Заказ №')+r.id+(r.booking?' оформлена! Подробности пришлём в бот.':' принят! Мы свяжемся с вами.'));for(const k in c)delete c[k]}
@@ -103,8 +110,8 @@ finally{sending=false;$('go').disabled=false}};
 const map=r=>r.map(x=>[x.id,x.name,x.cat,x.price,x.stock,x.fandom||'',(x.photo&&!/^(https?:)?\/\//.test(x.photo)&&!String(x.photo).startsWith('images/')?'images/'+x.photo:x.photo||''),(x.size&&x.size!='-'?x.size:''),x.desc||'']);
 async function load(){
 if(!API){setP(P);ready=true;home();draw();prof();return}
-if(!ready)try{const k=JSON.parse(localStorage.getItem('liker_p3')||'null');if(k&&k.v==CV){setP(k.p);ready=true;home();draw()}}catch(_){}
-try{const r=await(await fetch(API)).json();const arr=Array.isArray(r)?r:r.products;if(!Array.isArray(arr))throw new Error(r.error||'неверный ответ');if(r.contacts)SUPPORT=r.contacts;setP(map(arr));ready=true;try{localStorage.setItem('liker_p3',JSON.stringify({v:CV,p:P}))}catch(_){}}
+if(!ready)try{const k=JSON.parse(localStorage.getItem('liker_p3')||'null');if(k&&k.v==CV){FESTS=k.f||[];setP(k.p);ready=true;home();draw()}}catch(_){}
+try{const r=await(await fetch(API)).json();const arr=Array.isArray(r)?r:r.products;if(!Array.isArray(arr))throw new Error(r.error||'неверный ответ');if(r.contacts)SUPPORT=r.contacts;FESTS=r.fests||[];setP(map(arr));ready=true;try{localStorage.setItem('liker_p3',JSON.stringify({v:CV,p:P,f:FESTS}))}catch(_){}}
 catch(e){if(!ready){$('list').innerHTML=$('pop').innerHTML='Не удалось загрузить товары: '+esc(e.message);return}}
 home();draw();prof()}
 try{tg?.BackButton?.onClick(()=>tab(from))}catch(_){}
